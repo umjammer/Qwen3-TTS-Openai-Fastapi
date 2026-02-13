@@ -16,11 +16,12 @@ import os
 TTS_BACKEND = os.getenv("TTS_BACKEND", "official")
 """
 TTS backend to use.
-Options: 'official', 'vllm', 'pytorch', 'openvino'
+Options: 'official', 'vllm', 'pytorch', 'openvino', 'mlx'
 - 'official': Official Qwen3-TTS implementation (default, GPU/CPU auto-detect)
 - 'vllm': vLLM-Omni backend for optimized inference
 - 'pytorch': CPU-optimized PyTorch backend
 - 'openvino': Experimental OpenVINO backend for Intel CPUs/NPUs
+- 'mlx': Apple Silicon specialized backend using mlx-audio
 """
 
 TTS_MODEL_ID = os.getenv("TTS_MODEL_ID", os.getenv("TTS_MODEL_NAME", "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"))

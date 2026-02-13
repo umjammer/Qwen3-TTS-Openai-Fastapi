@@ -14,6 +14,10 @@ from .official_qwen3_tts import OfficialQwen3TTSBackend
 from .vllm_omni_qwen3_tts import VLLMOmniQwen3TTSBackend
 from .pytorch_backend import PyTorchCPUBackend
 from .openvino_backend import OpenVINOBackend
+try:
+    from .mlx_backend import MlxBackend
+except ImportError:
+    MlxBackend = None
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +121,23 @@ def get_backend() -> TTSBackend:
             "For reliable CPU inference, use TTS_BACKEND=pytorch instead."
         )
     
+    elif backend_type in ("mlx", "apple_silicon", "mac"):
+        # Apple Silicon MLX backend
+        if MlxBackend is None:
+             raise ImportError("MlxBackend could not be imported. Ensure mlx-audio is installed.")
+        
+        # Use provided model name/path or default to local models directory structure 
+        # anticipated by MlxBackend default if not specified.
+        # If TTS_MODEL_NAME is just a name like 'Qwen/...' it might not work directly 
+        # unless mapped to a local path or if MlxBackend handles it. 
+        # For now, we pass it if set, otherwise MlxBackend uses its default.
+        if model_name and model_name != "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice":
+             _backend_instance = MlxBackend(model_path=model_name)
+        else:
+             _backend_instance = MlxBackend() # Uses default path in MlxBackend
+
+        logger.info(f"Using Apple Silicon MLX backend with model: {_backend_instance.get_model_id()}")
+
     else:
         logger.error(f"Unknown backend type: {backend_type}")
         raise ValueError(
